@@ -65,8 +65,33 @@ nav button.on{background:var(--d);color:#fff}
 dialog{box-shadow:0 30px 70px #0007;border-top:5px solid var(--gold)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style id="app-style">
+header{background:linear-gradient(165deg,#00775a,#004d39);border:0;text-align:left;padding:18px 18px 62px}
+header>*{max-width:828px;margin-left:auto;margin-right:auto}
+.bar{display:flex;gap:12px;align-items:center}
+header img{width:58px;height:58px;flex:none;box-shadow:none}
+h1{font-size:1.08rem;margin:0}header div{color:#d5ebe3;font-size:.85rem}
+.hi{margin-top:20px;margin-bottom:16px;color:#f6d879}.hi b{display:block;color:#fff;font-size:1.55rem;line-height:1.45}
+#q{display:block;width:100%;border-radius:99px;border:0;padding:14px 20px;box-shadow:0 8px 24px #0003}
+main{margin-top:-40px}.totals{margin-top:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tiles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border-radius:18px;box-shadow:var(--sh);font-weight:600}
+.tiles .ic{width:48px;height:48px;padding:11px;border-radius:14px;background:#e4f2ec;stroke:var(--g);box-sizing:border-box}
+.grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.grid .p{background:#fff;align-items:stretch;text-align:left;gap:10px;padding:14px;border-radius:20px}
+.top{display:flex;gap:12px;align-items:center}.top>div{min-width:0}
+.top .av{width:66px;height:66px;flex:none;box-shadow:none;border:0}
+.top .in{justify-content:flex-start}
+.tel{display:flex;gap:8px;cursor:auto}
+.tel span{flex:1;display:flex;justify-content:space-between;align-items:center;background:#f3f6f4;border-radius:12px;padding:2px 4px 2px 14px;font-weight:600}
+.tel span button{border:0;background:none;font-size:.8rem;color:var(--g)}
+.tel>a{display:grid;place-items:center;background:var(--g);color:#fff;border-radius:12px;padding:0 24px;text-decoration:none}
+.soc{justify-content:flex-end;padding:0}.soc:empty{display:none}
+</style>
 </head><body>
-<header><img src="logo.png" alt="" onerror="this.remove()"><h1>মাইজচর বড়বাড়ী সমাজ কল্যাণ সংগঠন</h1><div>চান্দেরচর, হোমনা, কুমিল্লা</div></header>
+<header><div class="bar"><img src="logo.png" alt="" onerror="this.remove()"><div><h1>মাইজচর বড়বাড়ী সমাজ কল্যাণ সংগঠন</h1><div>চান্দেরচর, হোমনা, কুমিল্লা</div></div></div>
+<p class="hi">স্বাগতম<b>মানুষের পাশে,<br>সবাই একসাথে।</b></p>
+<input id="q" type="search" placeholder="কী খুঁজছেন? দাতার নাম, পেশা বা ঠিকানা…" aria-label="খুঁজুন"></header>
 <nav id="nav"></nav><main id="app">লোড হচ্ছে…</main><dialog id="dlg"></dialog>
 <script>
 (function(){const say=m=>{const a=document.getElementById('app');if(a.textContent.startsWith('লোড')||a.textContent.startsWith('সমস্যা'))a.textContent='সমস্যা: '+m};
@@ -124,10 +149,11 @@ const ic=k=>`<svg class="ic" viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`;
 const waNo=d=>bn(d.whatsapp||'').replace(/\D/g,'').replace(/^0/,'880');
 const social=d=>`<div class="soc" onclick="event.stopPropagation()">${waNo(d)?`<a class="wa" aria-label="হোয়াটসঅ্যাপ" href="https://wa.me/${waNo(d)}" target="_blank" rel="noopener">${ic('wa')}</a>`:''}${url(d.facebook)?`<a class="fb" aria-label="ফেসবুক" href="${esc(d.facebook)}" target="_blank" rel="noopener">${ic('fb')}</a>`:''}</div>`;
 const info=d=>[['title',d.title],['job',d.job],['pin',d.address]].filter(x=>x[1]).map(([k,v])=>`<div class="in">${ic(k)}<span>${esc(v)}</span></div>`).join('');
-const card=d=>`<div class="p" tabindex="0" onclick="view('${d.id}')">${av(d)}<b>${esc(d.name)}</b>${info(d)}${social(d)}</div>`;
+const card=d=>{const n=bn(d.whatsapp||'').replace(/[^\d+]/g,'');return`<div class="p" tabindex="0" onclick="view('${d.id}')"><div class="top">${av(d)}<div><b>${esc(d.name)}</b>${info(d)}</div></div>${n?`<div class="tel" onclick="event.stopPropagation()"><span>${n}<button onclick="navigator.clipboard.writeText('${n}').then(()=>this.textContent='কপি হয়েছে')">কপি</button></span><a href="tel:${n}">কল</a></div>`:''}${social(d)}</div>`};
+const tiles=()=>`<h2>সেবার বিভাগ</h2><div class="tiles">${[['donors','users','দাতাগণ'],['notices','bell','নোটিশ'],can('donations')&&['donations','in','অনুদান'],can('expenses')&&['expenses','out','খরচ'],admin&&['users','title','ইউজার']].filter(Boolean).map(([k,i,l])=>`<button onclick="tab='${k}';render()">${ic(i)}${l}</button>`).join('')}</div>`;
 const stat=(k,l,v)=>`<div>${ic(k)}<span>${l}</span><b>${v}</b></div>`;
 const home=s=>`<div class="totals">${stat('in','মোট অনুদান',tk(s.given))}${can('balance')?stat('out','খরচ ও প্রদান',tk(s.spent)):''}${stat('users','দাতা',D.donors.length.toLocaleString('bn-BD')+' জন')}${can('balance')?stat('title','বর্তমান অবশিষ্ট',tk((s.given||0)-(s.spent||0))):''}</div>
-<h2>${ic('in')} সাম্প্রতিক অনুদান</h2>${(can('donations')?D.donations.slice(0,10).map(r=>({name:dn(r.donorId),date:r.date,amount:r.amount})):s.recent||[]).map(r=>{const d=D.donors.find(x=>x.name===r.name)||{name:r.name||'?'};return`<div class="row"><div class="who">${av(d)}<span>${esc(r.name)}<br><small>${esc(r.date)}</small></span></div>${r.amount!==undefined?`<span><b>${tk(r.amount)}</b></span>`:''}</div>`}).join('')}
+${tiles()}<h2>${ic('in')} সাম্প্রতিক অনুদান</h2>${(can('donations')?D.donations.slice(0,10).map(r=>({name:dn(r.donorId),date:r.date,amount:r.amount})):s.recent||[]).map(r=>{const d=D.donors.find(x=>x.name===r.name)||{name:r.name||'?'};return`<div class="row"><div class="who">${av(d)}<span>${esc(r.name)}<br><small>${esc(r.date)}</small></span></div>${r.amount!==undefined?`<span><b>${tk(r.amount)}</b></span>`:''}</div>`}).join('')}
 <h2>${ic('bell')} নোটিশ</h2>${D.notices.slice(0,3).map(note).join('')||'<p><small>এখনো কোনো নোটিশ নেই।</small></p>'}
 <h2>${ic('users')} আমাদের দাতা</h2><div class="grid">${D.donors.slice(0,4).map(card).join('')}</div><p><button class="pri" style="width:100%" onclick="tab='donors';render()">সব দাতা দেখুন</button></p>${admin&&!D.donations.length?'<input type="file" accept=".xlsx" onchange="imp(this.files[0])">':''}`;
 function render(){
@@ -195,4 +221,8 @@ async function imp(file){
   await b.commit();await sync();await load();alert('ডাটা আনা হয়েছে');
  }catch(e){alert(e.message)}
 }
+</script><script>
+const find=()=>{const v=$('#q').value.trim().toLowerCase();document.querySelectorAll('#app .grid .p,#app>.row').forEach(e=>e.style.display=e.textContent.toLowerCase().includes(v)?'':'none')};
+const draw=render;render=()=>{draw();find()};
+$('#q').oninput=()=>{if(tab==='home'){tab='donors';render()}else find()};
 </script></body></html>
