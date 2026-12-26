@@ -22,13 +22,19 @@ img.m,iframe{width:100%;max-height:320px;object-fit:contain;border:0;border-radi
 </style></head><body>
 <header><h1>মাইজচর বড়বাড়ী সমাজ কল্যাণ সংগঠন</h1><div>চান্দেরচর, হোমনা, কুমিল্লা</div></header>
 <nav id="nav"></nav><main id="app">লোড হচ্ছে…</main><dialog id="dlg"></dialog>
+<script>
+(function(){const say=m=>{const a=document.getElementById('app');if(a.textContent.startsWith('লোড')||a.textContent.startsWith('সমস্যা'))a.textContent='সমস্যা: '+m};
+addEventListener('error',e=>say(e.message||'ফাইল লোড হয়নি: '+(e.target.src||'')),true);
+addEventListener('unhandledrejection',e=>say(e.reason.code+' '+e.reason.message));
+setTimeout(()=>{const a=document.getElementById('app');if(a.textContent.startsWith('লোড'))say('ডাটাবেস সাড়া দিচ্ছে না। Firestore Database তৈরি হয়েছে কিনা দেখুন (ID: (default)), অথবা ইন্টারনেট পরীক্ষা করুন। (v2)')},15000)})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // এখানে আপনার Firebase config বসান
-const firebaseConfig={apiKey:"YOUR_API_KEY",authDomain:"YOUR_ID.firebaseapp.com",projectId:"YOUR_ID",appId:"YOUR_APP_ID"};
+const firebaseConfig={apiKey:"AIzaSyAVG4XGvlNd13bPrAIE53ubjNwthjghoE4",authDomain:"mbswo-e2994.firebaseapp.com",projectId:"mbswo-e2994",storageBucket:"mbswo-e2994.firebasestorage.app",messagingSenderId:"897808513110",appId:"1:897808513110:web:e75f5b9e20d8ee5b58e3f7"};
 firebase.initializeApp(firebaseConfig);
 const au=firebase.auth(),db=firebase.firestore();
 const $=s=>document.querySelector(s);
