@@ -65,8 +65,45 @@ nav button.on{background:var(--d);color:#fff}
 dialog{box-shadow:0 30px 70px #0007;border-top:5px solid var(--gold)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style id="v3">
+:root{--g:#12713c;--d:#0d5530;--gold:#d3ac3c;--bg:#fff}
+body{background:#fff}
+header{position:relative;background:#fff;color:var(--ink);border:0;padding:18px 16px 4px;text-align:center}
+header img{width:96px;height:96px;box-shadow:none;margin:0 auto;display:block}
+header h1{color:var(--d);margin:12px 0 2px;font-size:clamp(1.2rem,5.6vw,1.8rem)}
+header div{color:var(--ink);font-size:.95rem}
+header .hb{position:absolute;top:14px;background:none;border:0;padding:8px;color:var(--ink)}
+header .hb .ic{width:26px;height:26px}
+main{margin-top:0;padding-top:4px}
+h2{margin:22px 2px 10px}
+h2 .ic{background:none;stroke:var(--d);width:28px;height:28px;padding:0}
+h2 a{margin-left:auto;font-size:.9rem;font-weight:500;color:var(--g);cursor:pointer}
+.sub{margin:-10px 2px 12px;color:var(--mute);font-size:.9rem}
+.news{background:#fdf6e6;border:1px solid #efd9a0;border-left:6px solid var(--gold);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.news i{display:inline-block;background:var(--gold);color:#fff;font-style:normal;font-size:.8rem;border-radius:20px;padding:1px 12px}
+.news b{display:block;font-size:1.08rem;margin-top:6px}
+.news p{margin:4px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news a{color:#96751c;cursor:pointer}
+.fund{position:relative;background:linear-gradient(120deg,#178a47,#0b4f2c);color:#fff;border-radius:14px;padding:16px 18px}
+.fund b{display:block;font-size:2rem;line-height:1.4}
+.fund .ic{position:absolute;right:16px;top:16px;width:28px;height:28px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
+.two div{background:#e6f3ea;border:1px solid #bcdcc6;border-radius:14px;padding:14px}
+.two div+div{background:#fcf1d8;border-color:#efd9a0}
+.two .ic{display:block;width:32px;height:32px;stroke:var(--g);margin-bottom:6px}
+.two div+div .ic{stroke:#b88e1f}
+.two span,.two small{display:block}
+.two b{font-size:1.35rem}
+button.give{width:100%;margin-top:14px;border:0;color:#fff;font-size:1.15rem;font-weight:700;padding:10px;background:linear-gradient(90deg,#c9a236,#12713c);text-shadow:0 1px 3px #0006}
+button.give small{display:block;font-weight:400;font-size:.8rem}
+nav{bottom:10px;width:min(560px,calc(100% - 20px));border-radius:32px;display:flex;padding:6px;gap:2px;overflow-x:auto;box-shadow:0 8px 30px #0002}
+nav button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;padding:5px 8px;min-width:54px}
+nav button .ic{width:22px;height:22px}
+nav button.on{background:none;color:var(--g);font-weight:700}
+nav button.on .ic{fill:#12713c33}
+</style>
 </head><body>
-<header><img src="logo.png" alt="" onerror="this.remove()"><h1>মাইজচর বড়বাড়ী সমাজ কল্যাণ সংগঠন</h1><div>চান্দেরচর, হোমনা, কুমিল্লা</div></header>
+<header><button class="hb" style="left:10px" aria-label="সদস্য খুঁজুন" onclick="go('donors');setTimeout(()=>document.getElementById('q').focus())"></button><button class="hb" style="right:10px" aria-label="নোটিশ" onclick="go('notices')"></button><img src="logo.png" alt="" onerror="this.remove()"><h1>মাইজচর বড়বাড়ী সমাজ কল্যাণ সংগঠন</h1><div>সবাই মিলে করি কাজ হারি জিতি নাহি লাজ</div><div style="color:var(--mute);font-size:.8rem">চান্দেরচর, হোমনা, কুমিল্লা</div></header>
 <nav id="nav"></nav><main id="app">লোড হচ্ছে…</main><dialog id="dlg"></dialog>
 <script>
 (function(){const say=m=>{const a=document.getElementById('app');if(a.textContent.startsWith('লোড')||a.textContent.startsWith('সমস্যা'))a.textContent='সমস্যা: '+m};
@@ -119,26 +156,35 @@ const edit=(f,id)=>admin?`<button onclick="${f}('${id}')">এডিট</button>`
 const add=(f,t)=>admin?`<button class="pri" onclick="${f}()">+ ${t}</button>`:'';
 const line=(a,b,c,x='')=>`<div class="row"><span>${esc(a)}<br><small>${esc(b)}</small></span><span><b>${tk(c)}</b> ${x}</span></div>`;
 const dn=id=>(D.donors.find(d=>d.id===id)||{}).name||'';
-const P={job:'M3 8h18v12H3zM8 8V4h8v4',title:'M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z',pin:'M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 8a2 2 0 100 4 2 2 0 000-4',wa:'M3 21l2-5a8.500 8.500 0 113 3zM9 8c0 4 3 7 7 7l1-2-3-1-1 1-2-2 1-1-1-3z',fb:'M15 3h-2a4 4 0 00-4 4v3H6v4h3v7h4v-7h3l1-4h-4V7h4V3z',users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M17 5a3 3 0 010 6M18 15c3 0 4 3 4 6',in:'M12 4v12M6 11l6 6 6-6M4 21h16',out:'M12 17V5M6 10l6-6 6 6M4 21h16',bell:'M6 17V10a6 6 0 1112 0v7l2 2H4zM10 22h4'};
+const P={job:'M3 8h18v12H3zM8 8V4h8v4',title:'M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z',pin:'M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 8a2 2 0 100 4 2 2 0 000-4',wa:'M3 21l2-5a8.500 8.500 0 113 3zM9 8c0 4 3 7 7 7l1-2-3-1-1 1-2-2 1-1-1-3z',fb:'M15 3h-2a4 4 0 00-4 4v3H6v4h3v7h4v-7h3l1-4h-4V7h4V3z',users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M17 5a3 3 0 010 6M18 15c3 0 4 3 4 6',in:'M12 4v12M6 11l6 6 6-6M4 21h16',out:'M12 17V5M6 10l6-6 6 6M4 21h16',search:'M11 19a8 8 0 100-16 8 8 0 000 16zM17 17l4 4',home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',wallet:'M3 6h15v3h3v11H3zM16 14h2',gift:'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C5 9 6 2 12 9c6-7 7 0 0 0',login:'M14 3h6v18h-6M3 12h11M10 8l4 4-4 4',bell:'M6 17V10a6 6 0 1112 0v7l2 2H4zM10 22h4'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`;
 const waNo=d=>bn(d.whatsapp||'').replace(/\D/g,'').replace(/^0/,'880');
 const social=d=>`<div class="soc" onclick="event.stopPropagation()">${waNo(d)?`<a class="wa" aria-label="হোয়াটসঅ্যাপ" href="https://wa.me/${waNo(d)}" target="_blank" rel="noopener">${ic('wa')}</a>`:''}${url(d.facebook)?`<a class="fb" aria-label="ফেসবুক" href="${esc(d.facebook)}" target="_blank" rel="noopener">${ic('fb')}</a>`:''}</div>`;
 const info=d=>[['title',d.title],['job',d.job],['pin',d.address]].filter(x=>x[1]).map(([k,v])=>`<div class="in">${ic(k)}<span>${esc(v)}</span></div>`).join('');
 const card=d=>`<div class="p" tabindex="0" onclick="view('${d.id}')">${av(d)}<b>${esc(d.name)}</b>${info(d)}${social(d)}</div>`;
-const stat=(k,l,v)=>`<div>${ic(k)}<span>${l}</span><b>${v}</b></div>`;
-const home=s=>`<div class="totals">${stat('in','মোট অনুদান',tk(s.given))}${can('balance')?stat('out','খরচ ও প্রদান',tk(s.spent)):''}${stat('users','দাতা',D.donors.length.toLocaleString('bn-BD')+' জন')}${can('balance')?stat('title','বর্তমান অবশিষ্ট',tk((s.given||0)-(s.spent||0))):''}</div>
+const num=n=>Number(n).toLocaleString('bn-BD');
+function go(t){tab=t;render();scrollTo(0,0)}
+function give(){show(`<h2>অনুদান প্রদান করুন</h2><p>অনুদান দিতে সংগঠনের এডমিন বা দায়িত্বপ্রাপ্ত সদস্যের সাথে যোগাযোগ করুন।</p><button onclick="dlg.close()">বন্ধ</button>`)}
+function find(v){document.querySelectorAll('#app .grid .p').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(v.toLowerCase())?'':'none')}
+const news=(n,i)=>`<div class="news">${i?'':'<i>নতুন আপডেট</i>'}<b>${esc(n.title)}</b><p>${esc(n.text)}</p><small>${esc(n.date)}</small> · <a onclick="go('notices')">বিস্তারিত দেখুন</a></div>`;
+const home=s=>{const bal=can('balance');return`<h2>${ic('bell')} নোটিশ বোর্ড<a onclick="go('notices')">সব দেখুন</a></h2>${D.notices.slice(0,2).map(news).join('')||'<p><small>এখনো কোনো নোটিশ নেই।</small></p>'}
+<h2>${ic('title')} আর্থিক স্বচ্ছতা ও অনুদান</h2><p class="sub">হিসাবের লাইভ আপডেট ও তথ্য</p>
+<div class="fund">${ic('wallet')}<span>${bal?'বর্তমান জমা তহবিল':'মোট প্রাপ্ত অনুদান'}</span><b>${tk(bal?(s.given||0)-(s.spent||0):s.given)}</b><small>জরুরি সেবা ও সামাজিক উন্নয়নে প্রস্তুত</small></div>
+<div class="two">${bal?`<div>${ic('in')}<span>মোট প্রাপ্ত অনুদান</span><b>${tk(s.given)}</b><small>${num(D.donors.length)} জন দাতা</small></div><div>${ic('gift')}<span>মোট খরচ ও প্রদান</span><b>${tk(s.spent)}</b></div>`:`<div>${ic('users')}<span>দাতা</span><b>${num(D.donors.length)} জন</b></div>`}</div>
+<button class="give" onclick="give()">অনুদান প্রদান করুন<small>সমাজ গঠনে আপনার সাহায্য জরুরি</small></button>
 <h2>${ic('in')} সাম্প্রতিক অনুদান</h2>${(can('donations')?D.donations.slice(0,10).map(r=>({name:dn(r.donorId),date:r.date,amount:r.amount})):s.recent||[]).map(r=>{const d=D.donors.find(x=>x.name===r.name)||{name:r.name||'?'};return`<div class="row"><div class="who">${av(d)}<span>${esc(r.name)}<br><small>${esc(r.date)}</small></span></div>${r.amount!==undefined?`<span><b>${tk(r.amount)}</b></span>`:''}</div>`}).join('')}
-<h2>${ic('bell')} নোটিশ</h2>${D.notices.slice(0,3).map(note).join('')||'<p><small>এখনো কোনো নোটিশ নেই।</small></p>'}
-<h2>${ic('users')} আমাদের দাতা</h2><div class="grid">${D.donors.slice(0,4).map(card).join('')}</div><p><button class="pri" style="width:100%" onclick="tab='donors';render()">সব দাতা দেখুন</button></p>${admin&&!D.donations.length?'<input type="file" accept=".xlsx" onchange="imp(this.files[0])">':''}`;
+<h2>${ic('users')} আমাদের দাতা</h2><div class="grid">${D.donors.slice(0,4).map(card).join('')}</div><p><button class="pri" style="width:100%" onclick="tab='donors';render()">সব দাতা দেখুন</button></p>${admin&&!D.donations.length?'<input type="file" accept=".xlsx" onchange="imp(this.files[0])">':''}`};
 function render(){
- const t=[['home','হোম'],['donors','দাতাগণ'],['notices','নোটিশ']];
+ const I={home:'home',donors:'users',notices:'bell',donations:'in',expenses:'out',users:'title'};
+ const t=[['home','হোম'],['donors','সদস্য'],['notices','নোটিশ']];
  if(can('donations'))t.push(['donations','অনুদান']);
  if(can('expenses'))t.push(['expenses','খরচ']);
  if(admin)t.push(['users','ইউজার']);
- $('#nav').innerHTML=t.map(([k,v])=>`<button class="${k===tab?'on':''}" onclick="tab='${k}';render()">${v}</button>`).join('')+`<button onclick="${me?'au.signOut()':'login()'}">${me?'লগআউট':'লগইন'}</button>`;
+ $('#nav').innerHTML=t.map(([k,v])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${ic(I[k])}${v}</button>`).join('')+`<button onclick="${me?'au.signOut()':'login()'}">${ic('login')}${me?'লগআউট':'লগইন'}</button>`;
+ document.querySelectorAll('.hb').forEach((b,i)=>b.innerHTML=ic(i?'bell':'search'));
  const s=D.sum;let h=me&&!admin&&!prof?.approved?'<p>আপনার অ্যাকাউন্ট এডমিনের অনুমোদনের অপেক্ষায় আছে।</p>':'';
  if(tab==='home')h+=home(s);
- if(tab==='donors')h+=`<h2>দাতাগণ</h2>${add('donor','নতুন দাতা')}<p></p><div class="grid">${D.donors.map(card).join('')}</div>`;
+ if(tab==='donors')h+=`<h2>সদস্য ও দাতাগণ</h2>${add('donor','নতুন দাতা')}<p><input id="q" type="search" placeholder="নাম বা ঠিকানা লিখে খুঁজুন" style="width:100%" oninput="find(this.value)"></p><div class="grid">${D.donors.map(card).join('')}</div>`;
  if(tab==='notices')h+=`<h2>নোটিশ</h2>${add('notice','নতুন নোটিশ')}${D.notices.map(note).join('')}`;
  if(tab==='donations')h+=`<h2>সব অনুদান</h2>${add('donation','অনুদান যোগ')}${D.donations.map(r=>line(dn(r.donorId),r.date,r.amount,edit('donation',r.id))).join('')}`;
  if(tab==='expenses')h+=`<h2>সব খরচ</h2>${add('expense','খরচ যোগ')}${D.expenses.map(r=>line(r.title,r.date,r.amount,edit('expense',r.id))).join('')}`;
