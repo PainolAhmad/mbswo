@@ -14,7 +14,7 @@ button,input,select,textarea{font:inherit;border:1px solid var(--line);border-ra
 button{cursor:pointer;white-space:nowrap}button.on,button.pri{background:var(--g);color:#fff;font-weight:600}
 .totals{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:22px;box-shadow:0 12px 30px #063b2d26;overflow:hidden}
 .totals div{padding:14px 16px;color:var(--mute)}.totals b{display:block;font-size:1.35rem;color:var(--ink)}
-.totals div:last-child{grid-column:1/-1;order:-1;text-align:center;background:var(--gold);color:#3b2a00}.totals div:last-child b{font-size:2.1rem;color:#3b2a00}
+.totals div:nth-child(4){grid-column:1/-1;order:-1;text-align:center;background:var(--gold);color:#3b2a00}.totals div:nth-child(4) b{font-size:2.1rem;color:#3b2a00}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}
 .row>span:last-child{text-align:right;color:var(--g);white-space:nowrap}small{color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
@@ -24,7 +24,7 @@ dialog{width:min(440px,94vw);max-height:88vh;border:0;border-radius:22px;padding
 label{display:block;margin:8px 0}label>input,label>select,label>textarea{width:100%}
 img.m,iframe{width:100%;max-height:320px;object-fit:contain;border:0;border-radius:12px}iframe{aspect-ratio:16/9}a{color:var(--g);font-weight:600}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
-.totals div:last-child .ic{display:block;margin:auto}.totals .ic{color:var(--g)}
+.totals div:nth-child(4) .ic{display:block;margin:auto}.totals .ic{color:var(--g)}
 .grid .p{display:flex;flex-direction:column;align-items:center;gap:5px;background:linear-gradient(135deg,var(--d),var(--g)) top/100% 52px no-repeat var(--card);border:1px solid var(--line);box-shadow:0 8px 20px #063b2d14;min-width:0}
 .in{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.9rem;color:var(--mute);max-width:100%;margin:2px 0}.in .ic{color:var(--g)}
 .soc{display:flex;gap:10px;justify-content:center;margin-top:auto;padding-top:6px}.soc a{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff}.wa{background:#1faa53}.fb{background:#1877f2}
@@ -63,6 +63,8 @@ async function load(){
  try{
   D.donors=await get('donors');D.notices=(await get('notices')).sort((a,b)=>b.date.localeCompare(a.date));
   D.sum=(await db.doc('public/summary').get()).data()||{};
+  if(admin&&(D.sum.spent!==undefined||(D.sum.recent||[]).some(r=>r.amount!==undefined))){await sync();D.sum=(await db.doc('public/summary').get()).data()}
+  if(can('balance'))Object.assign(D.sum,(await db.doc('private/summary').get()).data());
   D.donations=can('donations')?(await get('donations')).sort((a,b)=>b.date.localeCompare(a.date)):[];
   D.expenses=can('expenses')?(await get('expenses')).sort((a,b)=>b.date.localeCompare(a.date)):[];
   D.users=admin?await get('users'):[];
@@ -73,7 +75,7 @@ au.onAuthStateChanged(async u=>{
  me=u;prof=null;admin=false;tab='home';
  if(u){admin=(await db.doc('admins/'+u.uid).get()).exists;
   const r=db.doc('users/'+u.uid),s=await r.get();
-  if(s.exists)prof=s.data();else{prof={name:u.displayName||u.email,email:u.email,approved:false,donations:false,expenses:false};await r.set(prof)}}
+  if(s.exists)prof=s.data();else{prof={name:u.displayName||u.email,email:u.email,approved:false,balance:false,donations:false,expenses:false};await r.set(prof)}}
  load();
 });
 
@@ -88,8 +90,8 @@ const social=d=>`<div class="soc" onclick="event.stopPropagation()">${waNo(d)?`<
 const info=d=>[['title',d.title],['job',d.job],['pin',d.address]].filter(x=>x[1]).map(([k,v])=>`<div class="in">${ic(k)}<span>${esc(v)}</span></div>`).join('');
 const card=d=>`<div class="p" tabindex="0" onclick="view('${d.id}')">${av(d)}<b>${esc(d.name)}</b>${info(d)}${social(d)}</div>`;
 const stat=(k,l,v)=>`<div>${ic(k)}<span>${l}</span><b>${v}</b></div>`;
-const home=s=>`<div class="totals">${stat('in','মোট অনুদান',tk(s.given))}${stat('out','খরচ ও প্রদান',tk(s.spent))}${stat('users','দাতা',D.donors.length.toLocaleString('bn-BD')+' জন')}${stat('title','বর্তমান অবশিষ্ট',tk((s.given||0)-(s.spent||0)))}</div>
-<h2>${ic('in')} সাম্প্রতিক অনুদান</h2>${(s.recent||[]).map(r=>{const d=D.donors.find(x=>x.name===r.name)||{name:r.name||'?'};return`<div class="row"><div class="who">${av(d)}<span>${esc(r.name)}<br><small>${esc(r.date)}</small></span></div><span><b>${tk(r.amount)}</b></span></div>`}).join('')}
+const home=s=>`<div class="totals">${stat('in','মোট অনুদান',tk(s.given))}${can('balance')?stat('out','খরচ ও প্রদান',tk(s.spent)):''}${stat('users','দাতা',D.donors.length.toLocaleString('bn-BD')+' জন')}${can('balance')?stat('title','বর্তমান অবশিষ্ট',tk((s.given||0)-(s.spent||0))):''}</div>
+<h2>${ic('in')} সাম্প্রতিক অনুদান</h2>${(can('donations')?D.donations.slice(0,10).map(r=>({name:dn(r.donorId),date:r.date,amount:r.amount})):s.recent||[]).map(r=>{const d=D.donors.find(x=>x.name===r.name)||{name:r.name||'?'};return`<div class="row"><div class="who">${av(d)}<span>${esc(r.name)}<br><small>${esc(r.date)}</small></span></div>${r.amount!==undefined?`<span><b>${tk(r.amount)}</b></span>`:''}</div>`}).join('')}
 <h2>${ic('bell')} নোটিশ</h2>${D.notices.slice(0,3).map(note).join('')||'<p><small>এখনো কোনো নোটিশ নেই।</small></p>'}
 <h2>${ic('users')} আমাদের দাতা</h2><div class="grid">${D.donors.slice(0,4).map(card).join('')}</div><p><button class="pri" style="width:100%" onclick="tab='donors';render()">সব দাতা দেখুন</button></p>${admin&&!D.donations.length?'<input type="file" accept=".xlsx" onchange="imp(this.files[0])">':''}`;
 function render(){
@@ -124,7 +126,8 @@ function form(title,fields,val,save,del){
 }
 async function sync(){
  const a=await get('donations'),e=await get('expenses'),d=await get('donors'),sum=x=>x.reduce((s,r)=>s+r.amount,0);
- await db.doc('public/summary').set({given:sum(a),spent:sum(e),recent:a.sort((x,y)=>y.date.localeCompare(x.date)).slice(0,10).map(r=>({name:(d.find(x=>x.id===r.donorId)||{}).name||'',amount:r.amount,date:r.date}))});
+ await db.doc('private/summary').set({spent:sum(e)});
+ await db.doc('public/summary').set({given:sum(a),recent:a.sort((x,y)=>y.date.localeCompare(x.date)).slice(0,10).map(r=>({name:(d.find(x=>x.id===r.donorId)||{}).name||'',date:r.date}))});
 }
 function crud(c,title,list,id,fields,def={},block){
  const old=D[list].find(x=>x.id===id),ref=id?db.collection(c).doc(id):db.collection(c).doc();
@@ -136,7 +139,7 @@ const donor=id=>crud('donors','দাতার প্রোফাইল','donors
 const donation=id=>crud('donations','অনুদান','donations',id,[['donorId','দাতা','select',D.donors.map(d=>[d.id,d.name])],['amount','পরিমাণ','number'],['date','তারিখ','date']],{date:today()});
 const expense=id=>crud('expenses','খরচ','expenses',id,[['title','বিবরণ'],['amount','পরিমাণ','number'],['date','তারিখ','date']],{date:today()});
 const notice=id=>crud('notices','নোটিশ','notices',id,[['title','শিরোনাম'],['text','বিস্তারিত','area'],['link','ছবি/ভিডিও লিংক','url'],['date','তারিখ','date']],{date:today()});
-const user=id=>form('ইউজার অনুমতি',[['approved','অনুমোদন','check'],['donations','সব অনুদান দেখবে','check'],['expenses','সব খরচ দেখবে','check']],D.users.find(u=>u.id===id),async o=>{await db.doc('users/'+id).update(o);await load()},async()=>{await db.doc('users/'+id).delete();await load()});
+const user=id=>form('ইউজার অনুমতি',[['approved','অনুমোদন','check'],['balance','অবশিষ্ট ও মোট খরচ দেখবে','check'],['donations','কে কত দিয়েছে দেখবে','check'],['expenses','সব খরচ দেখবে','check']],D.users.find(u=>u.id===id),async o=>{await db.doc('users/'+id).update(o);await load()},async()=>{await db.doc('users/'+id).delete();await load()});
 function login(){
  form('লগইন / নিবন্ধন',[['email','ইমেইল','email'],['password','পাসওয়ার্ড','password'],['isNew','নতুন অ্যাকাউন্ট','check']],{},o=>au[o.isNew?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](o.email,o.password));
 }
