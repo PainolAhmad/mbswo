@@ -23,6 +23,12 @@ button{cursor:pointer;white-space:nowrap}button.on,button.pri{background:var(--g
 dialog{width:min(440px,94vw);max-height:88vh;border:0;border-radius:22px;padding:20px;background:var(--card);color:var(--ink)}dialog::backdrop{background:#04241bcc}
 label{display:block;margin:8px 0}label>input,label>select,label>textarea{width:100%}
 img.m,iframe{width:100%;max-height:320px;object-fit:contain;border:0;border-radius:12px}iframe{aspect-ratio:16/9}a{color:var(--g);font-weight:600}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
+.totals div:last-child .ic{display:block;margin:auto}.totals .ic{color:var(--g)}
+.grid .p{display:flex;flex-direction:column;align-items:center;gap:5px;background:linear-gradient(135deg,var(--d),var(--g)) top/100% 52px no-repeat var(--card);border:1px solid var(--line);box-shadow:0 8px 20px #063b2d14;min-width:0}
+.in{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.9rem;color:var(--mute);max-width:100%;margin:2px 0}.in .ic{color:var(--g)}
+.soc{display:flex;gap:10px;justify-content:center;margin-top:auto;padding-top:6px}.soc a{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff}.wa{background:#1faa53}.fb{background:#1877f2}
+.who{display:flex;gap:10px;align-items:center;min-width:0}.who .av{width:44px;height:44px;font-size:1.1rem;flex:none}.prof{text-align:center}
 </style></head><body>
 <header><img src="logo.png" alt="" onerror="this.remove()"><h1>মাইজচর বড়বাড়ী সমাজ কল্যাণ সংগঠন</h1><div>চান্দেরচর, হোমনা, কুমিল্লা</div></header>
 <nav id="nav"></nav><main id="app">লোড হচ্ছে…</main><dialog id="dlg"></dialog>
@@ -75,6 +81,17 @@ const edit=(f,id)=>admin?`<button onclick="${f}('${id}')">এডিট</button>`
 const add=(f,t)=>admin?`<button class="pri" onclick="${f}()">+ ${t}</button>`:'';
 const line=(a,b,c,x='')=>`<div class="row"><span>${esc(a)}<br><small>${esc(b)}</small></span><span><b>${tk(c)}</b> ${x}</span></div>`;
 const dn=id=>(D.donors.find(d=>d.id===id)||{}).name||'';
+const P={job:'M3 8h18v12H3zM8 8V4h8v4',title:'M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z',pin:'M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 8a2 2 0 100 4 2 2 0 000-4',wa:'M3 21l2-5a8.500 8.500 0 113 3zM9 8c0 4 3 7 7 7l1-2-3-1-1 1-2-2 1-1-1-3z',fb:'M15 3h-2a4 4 0 00-4 4v3H6v4h3v7h4v-7h3l1-4h-4V7h4V3z',users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M17 5a3 3 0 010 6M18 15c3 0 4 3 4 6',in:'M12 4v12M6 11l6 6 6-6M4 21h16',out:'M12 17V5M6 10l6-6 6 6M4 21h16',bell:'M6 17V10a6 6 0 1112 0v7l2 2H4zM10 22h4'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`;
+const waNo=d=>bn(d.whatsapp||'').replace(/\D/g,'').replace(/^0/,'880');
+const social=d=>`<div class="soc" onclick="event.stopPropagation()">${waNo(d)?`<a class="wa" aria-label="হোয়াটসঅ্যাপ" href="https://wa.me/${waNo(d)}" target="_blank" rel="noopener">${ic('wa')}</a>`:''}${url(d.facebook)?`<a class="fb" aria-label="ফেসবুক" href="${esc(d.facebook)}" target="_blank" rel="noopener">${ic('fb')}</a>`:''}</div>`;
+const info=d=>[['title',d.title],['job',d.job],['pin',d.address]].filter(x=>x[1]).map(([k,v])=>`<div class="in">${ic(k)}<span>${esc(v)}</span></div>`).join('');
+const card=d=>`<div class="p" tabindex="0" onclick="view('${d.id}')">${av(d)}<b>${esc(d.name)}</b>${info(d)}${social(d)}</div>`;
+const stat=(k,l,v)=>`<div>${ic(k)}<span>${l}</span><b>${v}</b></div>`;
+const home=s=>`<div class="totals">${stat('in','মোট অনুদান',tk(s.given))}${stat('out','খরচ ও প্রদান',tk(s.spent))}${stat('users','দাতা',D.donors.length.toLocaleString('bn-BD')+' জন')}${stat('title','বর্তমান অবশিষ্ট',tk((s.given||0)-(s.spent||0)))}</div>
+<h2>${ic('in')} সাম্প্রতিক অনুদান</h2>${(s.recent||[]).map(r=>{const d=D.donors.find(x=>x.name===r.name)||{name:r.name||'?'};return`<div class="row"><div class="who">${av(d)}<span>${esc(r.name)}<br><small>${esc(r.date)}</small></span></div><span><b>${tk(r.amount)}</b></span></div>`}).join('')}
+<h2>${ic('bell')} নোটিশ</h2>${D.notices.slice(0,3).map(note).join('')||'<p><small>এখনো কোনো নোটিশ নেই।</small></p>'}
+<h2>${ic('users')} আমাদের দাতা</h2><div class="grid">${D.donors.slice(0,4).map(card).join('')}</div><p><button class="pri" style="width:100%" onclick="tab='donors';render()">সব দাতা দেখুন</button></p>${admin&&!D.donations.length?'<input type="file" accept=".xlsx" onchange="imp(this.files[0])">':''}`;
 function render(){
  const t=[['home','হোম'],['donors','দাতাগণ'],['notices','নোটিশ']];
  if(can('donations'))t.push(['donations','অনুদান']);
@@ -82,8 +99,8 @@ function render(){
  if(admin)t.push(['users','ইউজার']);
  $('#nav').innerHTML=t.map(([k,v])=>`<button class="${k===tab?'on':''}" onclick="tab='${k}';render()">${v}</button>`).join('')+`<button onclick="${me?'au.signOut()':'login()'}">${me?'লগআউট':'লগইন'}</button>`;
  const s=D.sum;let h=me&&!admin&&!prof?.approved?'<p>আপনার অ্যাকাউন্ট এডমিনের অনুমোদনের অপেক্ষায় আছে।</p>':'';
- if(tab==='home')h+=`<div class="totals"><div>মোট অনুদান<b>${tk(s.given)}</b></div><div>মোট খরচ ও প্রদান<b>${tk(s.spent)}</b></div><div>অবশিষ্ট<b>${tk(s.given-s.spent||0)}</b></div></div><h2>সাম্প্রতিক অনুদান</h2>${(s.recent||[]).map(r=>line(r.name,r.date,r.amount)).join('')}<h2>নোটিশ</h2>${D.notices.slice(0,3).map(note).join('')}${admin&&!D.donations.length?'<h2>এক্সেল থেকে ডাটা আনুন</h2><input type="file" accept=".xlsx" onchange="imp(this.files[0])">':''}`;
- if(tab==='donors')h+=`<h2>দাতাগণ</h2>${add('donor','নতুন দাতা')}<p></p><div class="grid">${D.donors.map(d=>`<div class="p" tabindex="0" onclick="view('${d.id}')">${av(d)}<br><b>${esc(d.name)}</b><br><small>${esc(d.title||d.job)}</small></div>`).join('')}</div>`;
+ if(tab==='home')h+=home(s);
+ if(tab==='donors')h+=`<h2>দাতাগণ</h2>${add('donor','নতুন দাতা')}<p></p><div class="grid">${D.donors.map(card).join('')}</div>`;
  if(tab==='notices')h+=`<h2>নোটিশ</h2>${add('notice','নতুন নোটিশ')}${D.notices.map(note).join('')}`;
  if(tab==='donations')h+=`<h2>সব অনুদান</h2>${add('donation','অনুদান যোগ')}${D.donations.map(r=>line(dn(r.donorId),r.date,r.amount,edit('donation',r.id))).join('')}`;
  if(tab==='expenses')h+=`<h2>সব খরচ</h2>${add('expense','খরচ যোগ')}${D.expenses.map(r=>line(r.title,r.date,r.amount,edit('expense',r.id))).join('')}`;
@@ -93,8 +110,7 @@ function render(){
 const note=n=>`<div class="row"><div style="flex:1"><b>${esc(n.title)}</b> <small>${esc(n.date)}</small><p>${esc(n.text)}</p>${media(n.link)}</div>${edit('notice',n.id)}</div>`;
 function view(id){
  const d=D.donors.find(x=>x.id===id),mine=D.donations.filter(r=>r.donorId===id);
- const wa=bn(d.whatsapp||'').replace(/\D/g,'').replace(/^0/,'880');
- show(`<center>${av(d)}<h2>${esc(d.name)}</h2></center><p>পদবী: ${esc(d.title)}<br>পেশা: ${esc(d.job)}<br>বর্তমান ঠিকানা: ${esc(d.address)}</p>${wa?`<a href="https://wa.me/${wa}" target="_blank">হোয়াটসঅ্যাপ</a> &nbsp; `:''}${url(d.facebook)?`<a href="${esc(d.facebook)}" target="_blank" rel="noopener">ফেসবুক</a>`:''}${mine.map(r=>line('অনুদান',r.date,r.amount)).join('')}<p>${edit('donor',id)} <button onclick="dlg.close()">বন্ধ</button></p>`);
+ show(`<div class="prof">${av(d)}<h2>${esc(d.name)}</h2>${social(d)}</div>${info(d)}${mine.map(r=>line('অনুদান',r.date,r.amount)).join('')}<p>${edit('donor',id)} <button onclick="dlg.close()">বন্ধ</button></p>`);
 }
 const dlg=$('#dlg');
 function show(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
